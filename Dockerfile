@@ -1,11 +1,11 @@
-FROM agileek/ionic-framework
+FROM node:22-alpine AS build
 
-COPY . /app
-
-EXPOSE 8100
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npx ng build --configuration production
 
-RUN npm install @angular/cli -git
-RUN npm install
-
-CMD ["ionic", "serve"]
+FROM nginx:alpine
+COPY --from=build /app/www/browser /usr/share/nginx/html
+EXPOSE 80

@@ -1,16 +1,26 @@
-## Building with docker
+# Chat App
 
-From the terminal:
+Browser-based chat client for the Chatli messaging backend. Built with Angular 20 and Ionic 8.
 
-```
-$ docker build -t fra/chatapp .
-```
+## Development
 
-Run from docker (after building it):
-
-```
-$ docker run -ti --rm -p 8100:8100 fra/chatapp
+```bash
+npm install
+npm start
 ```
 
+Visit http://localhost:4200
 
-To use the app visit http://localhost:8100
+## Building with Docker
+
+```bash
+docker build -t fra/chatapp .
+docker run -ti --rm -p 80:80 fra/chatapp
+```
+
+Visit http://localhost
+
+## Backend connection
+
+- REST API: http://localhost:8090/v1 (public), http://localhost:8090/client (auth required)
+- WebSocket: ws://localhost:8090/client/device/:deviceid/user/:userid/ws

@@ -1,50 +1,55 @@
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { map, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-
-import { get, set, remove } from './storage.service';
-
 import { User } from '../models/user.model';
 
+const USER_KEY = 'chatapp_user';
 
-
-@Injectable({
-    providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-    public currentUserSubject: BehaviorSubject<User> = new BehaviorSubject<User>(null);
-    public currentUser: Observable<User>;
+  private http = inject(HttpClient);
+  private router = inject(Router);
 
-    constructor(private http: HttpClient) {
-        get('user').then((userObj) => {
-            this.currentUserSubject = new BehaviorSubject<User>(userObj);
-            this.currentUser = this.currentUserSubject.asObservable();
-        });
-    }
+  private currentUserSignal = signal<User | null>(this.loadUser());
 
-    public get currentUserValue(): User {
-        return this.currentUserSubject.getValue();
-    }
+  readonly currentUser = this.currentUserSignal.asReadonly();
+  readonly isLoggedIn = computed(() => !!this.currentUserSignal());
 
-    login(username: string, password: string) {
-        return this.http.post<any>(`${environment.apiUrl}/login`, {username: username, password: password})
-            .pipe(map(access_obj => {
-                let userObject = JSON.parse(atob(access_obj.access_token.split('.')[1]));
-                userObject.access_token = access_obj.access_token;
-                set('user', userObject).then(() => {
-                    this.currentUserSubject.next(userObject);
-                    return userObject;
-                });
-            }));
-    }
+  get currentUserValue(): User | null {
+    return this.currentUserSignal();
+  }
 
-    registerDevice(deviceId: string): void {
-        this.http.put<any>(`${environment.apiUrl}/device/${deviceId}`, {});
-    }
+  login(username: string, password: string) {
+    return this.http
+      .post<{ access_token: string }>(`${environment.apiUrl}/login`, { username, password })
+      .pipe(
+        map((response) => {
+          const decoded = JSON.parse(atob(response.access_token.split('.')[1]));
+          const user: User = { ...decoded, access_token: response.access_token };
+          return user;
+        }),
+        tap((user) => {
+          localStorage.setItem(USER_KEY, JSON.stringify(user));
+          this.currentUserSignal.set(user);
+        })
+      );
+  }
 
-    logout() {
-        remove('token').then(() => this.currentUserSubject.next(null));
+  logout() {
+    localStorage.removeItem(USER_KEY);
+    this.currentUserSignal.set(null);
+    this.router.navigate(['/login']);
+  }
+
+  private loadUser(): User | null {
+    const stored = localStorage.getItem(USER_KEY);
+    if (!stored) return null;
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return null;
     }
+  }
 }
