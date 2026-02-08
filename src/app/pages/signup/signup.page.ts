@@ -1,61 +1,77 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { UserService } from 'src/app/services/user.service';
-import { User } from '../../models/user.model';
-import { first } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
+  IonContent, IonItem, IonInput, IonRow, IonCol, IonButton,
+} from '@ionic/angular/standalone';
+import { UserService } from '../../services/user.service';
 
 @Component({
-    selector: 'app-signup',
-    templateUrl: './signup.page.html',
-    styleUrls: ['./signup.page.scss'],
+  selector: 'app-signup',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
+    IonContent, IonItem, IonInput, IonRow, IonCol, IonButton,
+  ],
+  template: `
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+        <ion-title>Create account</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <div class="container">
+        <form [formGroup]="submitForm" (ngSubmit)="onSubmit()">
+          <ion-item lines="full">
+            <ion-input formControlName="username" type="text" placeholder="Username"></ion-input>
+          </ion-item>
+          <ion-item lines="full">
+            <ion-input formControlName="password" type="password" placeholder="Password"></ion-input>
+          </ion-item>
+          <ion-item lines="full">
+            <ion-input formControlName="email" type="text" placeholder="Email"></ion-input>
+          </ion-item>
+          <ion-item lines="full">
+            <ion-input formControlName="phoneNumber" type="text" placeholder="Phone number"></ion-input>
+          </ion-item>
+          <ion-row>
+            <ion-col>
+              <ion-button type="submit" color="danger" expand="block" [disabled]="loading">Sign Up</ion-button>
+            </ion-col>
+          </ion-row>
+        </form>
+      </div>
+    </ion-content>
+  `,
 })
-export class SignupPage implements OnInit {
+export class SignupPage {
+  private userService = inject(UserService);
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
 
-    userObj: User;
-    submitForm: FormGroup;
-    loading: boolean = false;
-    submitted: boolean = false;
-    returnUrl: string;
-    error = '';
+  submitForm = this.fb.group({
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+    email: [''],
+    phoneNumber: [''],
+  });
 
-    constructor(private userService: UserService,
-                private formBuilder: FormBuilder,
-                private route: ActivatedRoute,
-                private router: Router) { }
+  loading = false;
+  error = '';
 
-    ngOnInit() {
-        this.submitForm = this.formBuilder.group({
-            username: ['', Validators.required],
-            password: ['', Validators.required],
-            email: [''],
-            phoneNumber: ['']
-        });
-        let returnUrl = '/';
-        console.log(returnUrl);
-    }
-
-    onSubmit() {
-        console.log("on submit sign up");
-        this.submitted = true;
-        if(this.submitForm.invalid) {
-            return;
-        }
-
-        this.loading = true;
-        let f = this.submitForm.controls;
-        this.userService.signup(f.username.value, f.password.value, f.email.value, f.phoneNumber.value)
-            .pipe(first())
-            .subscribe(
-                data => {
-                    this.router.navigate(['/']);
-                },
-                error => {
-                    this.error = error;
-                    this.loading = false;
-                }
-            );
-        }
-
-
+  onSubmit() {
+    if (this.submitForm.invalid) return;
+    this.loading = true;
+    const { username, password, email, phoneNumber } = this.submitForm.value;
+    this.userService.signup(username!, password!, email!, phoneNumber!).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: (err) => {
+        this.error = err;
+        this.loading = false;
+      },
+    });
+  }
 }

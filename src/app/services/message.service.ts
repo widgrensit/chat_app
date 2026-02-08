@@ -1,34 +1,25 @@
 import { Injectable } from '@angular/core';
-import { Message } from '../models/message';
 import { Subject } from 'rxjs';
+import { Message } from '../models/message.model';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class MessageService {
+  private messages: Record<string, Message[]> = {};
+  private chats$ = new Subject<Message>();
 
-    private messages = {};
+  messageQueue() {
+    return this.chats$.asObservable();
+  }
 
-    private chats$ = new Subject<Message>();
-
-    constructor() { }
-
-    messageQueue() {
-        return this.chats$;
+  push(message: Message) {
+    if (!this.messages[message.chat_id]) {
+      this.messages[message.chat_id] = [];
     }
+    this.messages[message.chat_id].push(message);
+    this.chats$.next(message);
+  }
 
-    push(message: Message) {
-        if(this.messages[message.chat_id] !== undefined) {
-            this.messages[message.chat_id].push(message);
-        } else {
-            this.messages[message.chat_id] = [message];
-        }
-        this.chats$.next(message);
-    }
-
-    fetch(chat_id: string): Message[] {
-        if(this.messages[chat_id] !== undefined)
-            return this.messages[chat_id];
-        return [];
-    }
+  fetch(chatId: string): Message[] {
+    return this.messages[chatId] ?? [];
+  }
 }

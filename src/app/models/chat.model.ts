@@ -1,11 +1,9 @@
-export class Chat {
-    id: string;
-    description: string;
-    name: string;
-    participants: any[] = [];
-    type: string;
+import { Participant } from './participant.model';
 
-    constructor(values: Object = {}) {
-        Object.assign(this, values);
-    }
+export interface Chat {
+  id?: string;
+  name?: string;
+  description?: string;
+  type?: string;
+  participants?: Participant[];
 }

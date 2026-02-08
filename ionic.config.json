@@ -1,5 +1,5 @@
 {
-  "name": "chatapp",
+  "name": "chat_app_v2",
   "integrations": {
     "capacitor": {}
   },
