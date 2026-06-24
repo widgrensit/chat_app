@@ -1,35 +1,33 @@
-# chat_app
+# chat_app_v2
 
-Angular 10 / Ionic 5 frontend for the Chatli messaging platform.
-
-## Stack
-- TypeScript, Angular 10, Ionic 5
-- Capacitor for native mobile builds
-- JWT-based auth (jwt-decode)
-- WebSocket for real-time messaging
+Angular 20 / Ionic 8 standalone chat client for the Chatli messaging backend.
 
 ## Build & run
 ```bash
+eval "$(mise activate bash)"
 npm install
-npm start                    # Dev server
-npm run build -- --prod      # Production build
-docker build -t fra/chatapp . && docker run -p 8100:8100 fra/chatapp
+npm start                # Dev server
+npm run build            # Production build
+npm run lint             # ESLint
 ```
 
-## Test
-```bash
-npm test       # Karma + Jasmine
-npm run e2e    # Protractor
-npm run lint   # TSLint
-```
+## Architecture
+- Fully standalone components (no NgModules)
+- Bootstrap: `bootstrapApplication()` with `provideIonicAngular()`
+- Builder: `@angular-devkit/build-angular:application` with `browser` key
+- Ionic imports: individual components from `@ionic/angular/standalone`
+- Ionicons: `addIcons()` in component constructors
+- State: Angular signals (`signal`, `computed`)
+- HTTP: `withInterceptors([authInterceptor, errorInterceptor])`
 
 ## Backend connection
-- REST API: http://localhost:8090/v1 (public), http://localhost:8090/client (auth required)
+- REST API: http://localhost:8090/v1 (public), http://localhost:8090/client (auth)
 - WebSocket: ws://localhost:8090/client/device/:deviceid/user/:userid/ws
 
 ## Structure
-- `src/app/pages/` — page components (login, signup, chat, main)
-- `src/app/services/` — auth, chat, message, storage services
-- `src/app/models/` — data models (user, chat, message, participant)
-- `src/app/helpers/` — HTTP interceptors (auth token injection, error handling)
+- `src/app/pages/` — page components (login, signup, chats, contacts, messages, tabs)
+- `src/app/services/` — auth, chat, message, user services
+- `src/app/models/` — data models
+- `src/app/components/` — reusable components (avatar)
 - `src/app/guards/` — route guards
+- `src/app/interceptors/` — auth + error interceptors
