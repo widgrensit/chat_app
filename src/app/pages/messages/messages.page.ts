@@ -179,9 +179,8 @@ export class MessagesPage implements OnInit, OnDestroy {
 
     this.chatService.getChat({ id: chatId } as Chat).subscribe((chat) => {
       this.currentChat = chat;
-      const others = chat.participants ?? [];
-      this.title = others.length === 1 ? (others[0].username ?? chat.name ?? '') : (chat.name ?? '');
-      this.participants = [...others];
+      this.title = chat.name ?? '';
+      this.participants = [...(chat.participants ?? [])];
       const currentUser = this.auth.currentUserValue;
       if (currentUser) this.participants.push(currentUser);
 
@@ -258,9 +257,8 @@ export class MessagesPage implements OnInit, OnDestroy {
     const { data } = await modal.onDidDismiss();
     if (data) {
       this.currentChat = data;
-      const updatedOthers = data.participants ?? [];
-      this.title = updatedOthers.length === 1 ? (updatedOthers[0].username ?? data.name ?? '') : (data.name ?? '');
-      this.participants = [...updatedOthers];
+      this.title = data.name ?? '';
+      this.participants = [...(data.participants ?? [])];
       const currentUser = this.auth.currentUserValue;
       if (currentUser) this.participants.push(currentUser);
     }
